@@ -1,7 +1,7 @@
 # 期末簡報素材（final-report-notes）
 
 12/21 繳交的簡報 PDF 和 3 分鐘影片用的素材；12/22 Gather.town 分享是投稿擇優（D91）。只列重點和數據，每項後面的【】是出處，要細節時去那裡查。
-整理日期：2026-12-11。
+整理日期：2026-12-11，12-12 補上完整測試的結果。
 
 ---
 
@@ -9,7 +9,7 @@
 
 - AI 個人化英文打字冒險遊戲：記錄每次按鍵，找出最弱的字母和字母組合，請 LLM 針對弱點出題。【README.md、docs/proposal.md】
 - 從作業五的單檔版（`legacy/index.html`）改寫成 React + TypeScript + Supabase。【docs/ROADMAP.md 階段 1】
-- 開發期間：2026-11-14～12-13（功能凍結）；到 12-11 約 73 個 commit，49 個測試檔、566 個單元測試。【git log、`npm run test`】
+- 開發期間：2026-11-14～12-13（功能凍結）；到 12-12 約 82 個 commit，50 個測試檔、578 個單元測試。【git log、`npm run test`】
 - 線上版：https://ctycet.github.io/typing-paws-2/【README.md】
 
 ## 2. LLM 出題評估：v1／v2 數據
@@ -95,9 +95,21 @@
 | 首頁 JS 超過 300 kB 目標 | Chart.js、supabase-js、儀表板改成動態載入；Phosphor 圖示只取 path（直接 import 會從 284 kB 變 426 kB）；最後上限放寬到 320 kB | DECISIONS D53、D54、D90 |
 | emoji 在不同裝置長得不一樣、和 SVG 勇者風格不搭 | 全部換成 Phosphor Duotone 圖示和貼紙風 StickerIcon | DECISIONS D90 |
 | rembg 把白色怪物的身體一起去掉（01、03、06、11 看得到後面的草地），08 腳下留白色橢圓；白底的開場視窗看不出來，放到競技場才發現 | 程式修正：從邊界灌水找背景、補回被外框圍住的洞（外框有缺口時先膨脹 3 px）；08 在腳下區域做斷開去掉細線。修正前後對照圖 `docs/monster-cutout-before/comparison.png` | DECISIONS D93 |
-| 手機鍵盤蓋住題目，而且一打字畫面就彈回頂端（Android 實測才發現） | 隱藏輸入框其實在整頁最上面（題目面板不是定位容器），改放進題目面板；用 visualViewport 偵測鍵盤，打開時切成精簡排版 | test-plan 問題 #1 |
-| 戰績表有「困難通關」，難度卡片卻是「尚未通關」 | 查程式後判斷那筆很可能是弱點特訓（不算最佳紀錄，D70），戰績表加「特訓」標籤；部署後看標籤確認 | test-plan 問題 #2 |
 | 對話因為用量上限中斷兩次 | 每個項目各自 commit、純函式先寫並有測試，中斷後可以接著做 | DEVLOG 階段 1、4 收尾 |
+
+## 6-1. 完整測試（12/12）發現的問題
+
+功能凍結後照 `docs/test-plan.md` 測完，大部分正常，修了三個問題。【docs/test-plan.md「問題紀錄」】
+
+| 問題 | 原因 | 解法 | 結果 |
+|---|---|---|---|
+| **手機鍵盤蓋住題目**（Android Chrome）：鍵盤佔掉下半個螢幕；往下滑到題目後，一打字畫面又彈回上方 | 叫出手機鍵盤用的隱藏輸入框寫了 `top: 0`，但題目面板不是它的定位基準，所以輸入框其實在整頁最上面；瀏覽器每次輸入都會捲到輸入框的位置 | 輸入框放進題目面板正中間（字級 16px，避免 iOS 放大畫面）；用 visualViewport 偵測鍵盤（可見高度變矮超過 120 px 或 20%，只看觸控裝置，`src/game/viewport.ts` 有單元測試），打開時切成精簡排版（拿掉頂部數據、雲和說明，縮小競技場和角色）並把題目捲進畫面；viewport 加 `interactive-widget=resizes-content` | Playwright 模擬 390×800＋鍵盤 350／420 px 通過，Android 實測通過 |
+| **特訓紀錄造成誤會**：困難卡片寫「尚未通關・通關 0 次」，戰績表卻有一筆困難通關 66 WPM | 那筆是弱點特訓（`game_records.mode = training`）。特訓的場次刻意不算最佳紀錄（題目不同，比較不公平，D70），但戰績表和走勢圖都沒有標出模式，看起來像矛盾 | 戰績表難度旁加紫色「特訓」標籤；WPM 走勢圖照樣畫特訓的場次，但改成同色的紫點，圖例加「紫點＝特訓」 | 查資料庫確認那筆是 training，不是 bug |
+| **GitHub 登出後無法切換帳號**：登出再登入，會直接用原本的 GitHub 帳號 | 遊戲的登出只登出這個網站；瀏覽器裡的 GitHub 還是登入狀態，GitHub OAuth 會直接沿用（正常行為，不是 bug） | 登入按鈕下方加小字「要切換帳號，請先到 github.com 登出」；GitHub 登入帶 `prompt=select_account`（GitHub 文件有這個參數，會強制顯示選帳號畫面；先呼叫 Supabase 的 `/auth/v1/authorize` 確認它會把參數原樣轉給 GitHub） | 提示文字已上線；選帳號畫面未實測 |
+
+可以講的觀點：
+- 三個問題都是自動測試抓不到的：jsdom 沒有手機鍵盤；資料本身沒錯，錯在「畫面讓人誤會」；OAuth 的行為牽涉到外部網站。真機和真人測試還是必要。
+- 第二個問題先查程式（會改最佳紀錄的地方都只取最大值，只有特訓會被跳過），再用資料庫確認，沒有直接猜是 bug 就改。
 
 ## 7. 取捨與限制
 
@@ -119,11 +131,10 @@
 - 反應時間的解析度約 16 ms（一個畫面更新）。【DECISIONS D7】
 - Groq 的 HTTP 400 原因沒有確認（沒有重現）。【DECISIONS D75】
 - 沒有整個專案每天的總量上限，靠供應商自己的 429。【DECISIONS D60】
-- 跨瀏覽器／手機實測、同學試玩、安全檢查（11.1～11.3）排在 12/13～15。【ROADMAP 收尾】
 
 ## 8. 還要補的素材（12/13 前）
 
 - 去背修正前後對照：`docs/monster-cutout-before/comparison.png`（已完成，D93）。可以講的觀點：生成式 AI 的輸出要放在「實際使用的場景」裡驗證，白底預覽看起來沒問題。
 - 怪物立繪 12 張與生圖紀錄：模型 `stabilityai/stable-diffusion-xl-base-1.0`、diffusers 在 Google Colab（T4 GPU）執行、每隻 4 張候選圖人工挑選、rembg 去背（已確定，README）；還要補每隻的提示詞、seed、候選圖對照。【docs/monster-art.md 第五節「報告素材」】
 - 線上 `ai_usage` 的實際數據（呼叫次數、`source` 分布、快取命中率），可以用 SQL Editor 查。【DECISIONS D65、DEVLOG 階段 4 收尾的 SQL】
-- 11.1～11.3 的測試結果、同學試玩回饋。【ROADMAP 收尾】
+- 11.1～11.3 的測試結果（完整測試的結果和問題在 `docs/test-plan.md`，重點在本文件 6-1）、同學試玩回饋。【ROADMAP 收尾】
