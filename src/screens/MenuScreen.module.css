@@ -102,7 +102,14 @@
   color: var(--ink-soft);
   margin-bottom: 6px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
   justify-content: space-between;
+}
+
+/* 圖例（最高、綠點、紫點）不要從中間斷行；放不下時整行換到標題下面 */
+.sparkLabel span {
+  white-space: nowrap;
 }
 
 .hist {

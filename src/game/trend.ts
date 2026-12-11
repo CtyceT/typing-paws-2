@@ -7,6 +7,8 @@ export const TREND_COUNT = 10
 export interface TrendPoint {
   wpm: number
   win: boolean
+  /** 弱點特訓的場次：畫成紫點（和戰績表的「特訓」標籤同色，test-plan 問題 #2） */
+  training: boolean
   /** 滑鼠移上去顯示的說明 */
   tooltip: string
 }
@@ -31,7 +33,8 @@ export function wpmTrend(history: readonly GameRecord[], count = TREND_COUNT): W
     points: rows.map((r) => ({
       wpm: r.wpm,
       win: r.win,
-      tooltip: `${r.wpm} WPM (${DIFFICULTIES[r.difficulty].label}${r.win ? '・通關' : ''})`,
+      training: r.mode === 'training',
+      tooltip: `${r.wpm} WPM (${DIFFICULTIES[r.difficulty].label}${r.mode === 'training' ? '・特訓' : ''}${r.win ? '・通關' : ''})`,
     })),
     best: Math.max(...values),
     last: values[values.length - 1],

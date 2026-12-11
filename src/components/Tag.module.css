@@ -20,7 +20,8 @@
 }
 
 .mode {
-  background: #ece3fb;
+  /* 和 WPM 走勢圖的特訓紫點同色（色票的 --purple） */
+  background: var(--purple);
   margin-left: 4px;
 }
 

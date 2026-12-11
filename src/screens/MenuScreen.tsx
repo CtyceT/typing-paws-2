@@ -155,7 +155,7 @@ export function MenuScreen({ hero, records, signedIn = false, accountBar, onSele
         <Card>
           <div className={styles.sparkLabel}>
             <span>最近 10 場 WPM 走勢</span>
-            {trend && <span>最高 {trend.best} ・ 綠點＝通關</span>}
+            {trend && <span>最高 {trend.best} ・ 綠點＝通關 ・ 紫點＝特訓</span>}
           </div>
           {trend ? <WpmTrendChart trend={trend} /> : <div className={styles.empty}>玩 2 場以上就會畫出你的進步曲線</div>}
         </Card>

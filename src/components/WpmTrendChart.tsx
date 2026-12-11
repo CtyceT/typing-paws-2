@@ -9,6 +9,8 @@ const Line = lazy(() => import('./ChartLine.tsx'))
 const INK = '#4a3550'
 const MINT = '#6fd6b0'
 const PINK = '#ff8fab'
+/** 弱點特訓的點：色票的紫色，和戰績表的「特訓」標籤同色 */
+const PURPLE = '#b79ced'
 const FONT = "Fredoka, 'PingFang TC', 'Microsoft JhengHei', sans-serif"
 
 /** 照 1.0 版的走勢圖：底部一條淡淡的基準線，最後一個點的上方標出最近一場的 WPM */
@@ -42,8 +44,9 @@ const decorations: Plugin<'line'> = {
 
 const prefersReducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** 最近幾場的 WPM 走勢圖：綠點是通關、粉紅點是被打倒，滑鼠移到點上看得到該場的說明 */
+/** 最近幾場的 WPM 走勢圖：綠點是通關、粉紅點是被打倒、紫點是弱點特訓，滑鼠移到點上看得到該場的說明 */
 export function WpmTrendChart({ trend }: { trend: WpmTrend }) {
+  const pointColors = trend.points.map((p) => (p.training ? PURPLE : p.win ? MINT : PINK))
   const data: ChartData<'line'> = {
     labels: trend.points.map((_, i) => String(i + 1)),
     datasets: [
@@ -60,8 +63,8 @@ export function WpmTrendChart({ trend }: { trend: WpmTrend }) {
         pointBorderWidth: 2.5,
         pointHoverBorderWidth: 2.5,
         pointBorderColor: INK,
-        pointBackgroundColor: trend.points.map((p) => (p.win ? MINT : PINK)),
-        pointHoverBackgroundColor: trend.points.map((p) => (p.win ? MINT : PINK)),
+        pointBackgroundColor: pointColors,
+        pointHoverBackgroundColor: pointColors,
         clip: false,
       },
     ],

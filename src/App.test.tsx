@@ -224,7 +224,7 @@ describe('打完一場的紀錄', () => {
     const chart = screen.getByTestId('wpm-chart')
     expect(JSON.parse(chart.getAttribute('data-values')!)).toEqual([Number(wpm), 0])
     expect(JSON.parse(chart.getAttribute('data-colors')!)).toEqual(['#6fd6b0', '#ff8fab'])
-    expect(screen.getByText(`最高 ${wpm} ・ 綠點＝通關`)).toBeInTheDocument()
+    expect(screen.getByText(`最高 ${wpm} ・ 綠點＝通關 ・ 紫點＝特訓`)).toBeInTheDocument()
     expect(screen.queryByText(/還沒有戰績/)).not.toBeInTheDocument()
   })
 

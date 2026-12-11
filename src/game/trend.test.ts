@@ -34,6 +34,13 @@ describe('wpmTrend', () => {
     expect(t.yMax).toBeCloseTo(59.8)
   })
 
+  it('弱點特訓的場次標成 training，說明加「特訓」（test-plan 問題 #2）', () => {
+    const t = wpmTrend([row(1, 40), { ...row(2, 66), mode: 'training', difficulty: 'hard' }])!
+    expect(t.points.map((p) => p.training)).toEqual([false, true])
+    expect(t.points[1].tooltip).toBe('66 WPM (困難・特訓・通關)')
+    expect(t.best).toBe(66) // 走勢圖不排除特訓
+  })
+
   it('只取最近 10 場', () => {
     const t = wpmTrend(Array.from({ length: 14 }, (_, i) => row(i, i)))!
     expect(t.points).toHaveLength(10)
