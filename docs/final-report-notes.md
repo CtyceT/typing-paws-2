@@ -1,6 +1,6 @@
 # 期末簡報素材（final-report-notes）
 
-12/21 交的簡報 PDF 和 3 分鐘影片用的素材（D91）。只列重點和數據，每項後面的【】是出處，要細節時去那裡查。
+12/21 繳交的簡報 PDF 和 3 分鐘影片用的素材；12/22 Gather.town 分享是投稿擇優（D91）。只列重點和數據，每項後面的【】是出處，要細節時去那裡查。
 整理日期：2026-12-11。
 
 ---
@@ -121,6 +121,6 @@
 
 ## 8. 還要補的素材（12/13 前）
 
-- 怪物立繪 12 張與生圖紀錄：用的模型名稱與版本、工具（diffusers／Fooocus）、提示詞、挑圖過程。【docs/monster-art.md 第五節「報告素材」】
+- 怪物立繪 12 張與生圖紀錄：模型 `stabilityai/stable-diffusion-xl-base-1.0`、diffusers 在 Google Colab（T4 GPU）執行、每隻 4 張候選圖人工挑選、rembg 去背（已確定，README）；還要補每隻的提示詞、seed、候選圖對照、去背前後對照。【docs/monster-art.md 第五節「報告素材」】
 - 線上 `ai_usage` 的實際數據（呼叫次數、`source` 分布、快取命中率），可以用 SQL Editor 查。【DECISIONS D65、DEVLOG 階段 4 收尾的 SQL】
 - 11.1～11.3 的測試結果、同學試玩回饋。【ROADMAP 收尾】

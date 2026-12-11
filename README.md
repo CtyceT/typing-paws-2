@@ -73,7 +73,7 @@ flowchart LR
 | 弱點特訓出題（主力） | Groq `openai/gpt-oss-120b` | 玩家開始特訓時，經 Edge Function 呼叫（prompt v2） |
 | 弱點特訓出題（備援） | Google Gemini `gemini-3.5-flash-lite` | Groq 失敗、逾時或輸出不合格時 |
 | 怪物名字、台詞、弱點 | Groq `openai/gpt-oss-120b`（`scripts/gen-monsters.mjs`） | 開發時產生一次草稿，之後由專案負責人手動定案；遊戲執行時不呼叫 |
-| 怪物立繪 | diffusers／Fooocus（text-to-image），`rembg` 去背 | 開發時由專案負責人批次生成，提示詞見 `docs/monster-art.md` |
+| 怪物立繪 | `stabilityai/stable-diffusion-xl-base-1.0`，用 diffusers 在 Google Colab（T4 GPU）執行；`rembg` 去背 | 開發時由專案負責人生成：每隻 4 張候選圖人工挑選，提示詞見 `docs/monster-art.md` |
 
 LLM 選型與評估結果在 `docs/llm-eval.md`，各項決定的理由在 `docs/DECISIONS.md`（D55～D82）。
 
