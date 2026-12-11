@@ -94,6 +94,7 @@
 | 常用字表誤殺星期、月份 | 通用放行清單 | DECISIONS D73 |
 | 首頁 JS 超過 300 kB 目標 | Chart.js、supabase-js、儀表板改成動態載入；Phosphor 圖示只取 path（直接 import 會從 284 kB 變 426 kB）；最後上限放寬到 320 kB | DECISIONS D53、D54、D90 |
 | emoji 在不同裝置長得不一樣、和 SVG 勇者風格不搭 | 全部換成 Phosphor Duotone 圖示和貼紙風 StickerIcon | DECISIONS D90 |
+| rembg 把白色怪物的身體一起去掉（01、03、06、11 看得到後面的草地），08 腳下留白色橢圓；白底的開場視窗看不出來，放到競技場才發現 | 程式修正：從邊界灌水找背景、補回被外框圍住的洞（外框有缺口時先膨脹 3 px）；08 在腳下區域做斷開去掉細線。修正前後對照圖 `docs/monster-cutout-before/comparison.png` | DECISIONS D93 |
 | 對話因為用量上限中斷兩次 | 每個項目各自 commit、純函式先寫並有測試，中斷後可以接著做 | DEVLOG 階段 1、4 收尾 |
 
 ## 7. 取捨與限制
@@ -121,6 +122,7 @@
 
 ## 8. 還要補的素材（12/13 前）
 
-- 怪物立繪 12 張與生圖紀錄：模型 `stabilityai/stable-diffusion-xl-base-1.0`、diffusers 在 Google Colab（T4 GPU）執行、每隻 4 張候選圖人工挑選、rembg 去背（已確定，README）；還要補每隻的提示詞、seed、候選圖對照、去背前後對照。【docs/monster-art.md 第五節「報告素材」】
+- 去背修正前後對照：`docs/monster-cutout-before/comparison.png`（已完成，D93）。可以講的觀點：生成式 AI 的輸出要放在「實際使用的場景」裡驗證，白底預覽看起來沒問題。
+- 怪物立繪 12 張與生圖紀錄：模型 `stabilityai/stable-diffusion-xl-base-1.0`、diffusers 在 Google Colab（T4 GPU）執行、每隻 4 張候選圖人工挑選、rembg 去背（已確定，README）；還要補每隻的提示詞、seed、候選圖對照。【docs/monster-art.md 第五節「報告素材」】
 - 線上 `ai_usage` 的實際數據（呼叫次數、`source` 分布、快取命中率），可以用 SQL Editor 查。【DECISIONS D65、DEVLOG 階段 4 收尾的 SQL】
 - 11.1～11.3 的測試結果、同學試玩回饋。【ROADMAP 收尾】

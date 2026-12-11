@@ -18,6 +18,10 @@ pip install "rembg[cli]"
 rembg i monster-01-raw.png monster-01.png
 ```
 
+> 實際遇到的問題（D93）：白色身體的怪物（01、03、06、11）連身體都被 rembg 當成白色背景去掉，站在競技場上看得到後面的天空和草地；08 腳下留了一圈白色橢圓。
+> 修正用 `node scripts/fix-monster-cutouts.mjs`（讀 `docs/monster-cutout-before/` 的原始去背結果，寫回 `assets/monsters/`），再跑 `node scripts/convert-monsters.mjs`。
+> 下次生白色的怪物，可以改用淺灰或淺藍的純色背景再去背。
+
 ## 二、共用風格提示詞（每隻都要加）
 
 目的是讓 12 隻怪物的畫風一致，並和遊戲裡的 SVG 勇者搭配（粗深紫外框、扁平色塊、可愛圓潤）。
