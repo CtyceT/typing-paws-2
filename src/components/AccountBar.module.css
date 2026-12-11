@@ -93,3 +93,12 @@
 .retry:hover {
   background: var(--yellow);
 }
+
+/* 訪客狀態下登入按鈕下方的小字：切換 GitHub 帳號的說明（test-plan 問題 #3） */
+.switchHint {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+

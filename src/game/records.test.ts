@@ -11,6 +11,7 @@ import {
   newRecordKind,
   parseRecords,
   recentHistory,
+  recordModeTag,
   recordOutcome,
   updateBest,
   type GameRecord,
@@ -168,3 +169,13 @@ describe('顯示用函式', () => {
     expect(recordOutcome({ win: false, stage: 2 })).toEqual({ icon: 'heartBreak', text: '第 2 關倒下' })
   })
 })
+
+describe('recordModeTag（test-plan 問題 #2）', () => {
+  it('經典闖關不標，特訓標「特訓」', () => {
+    expect(recordModeTag({ mode: 'classic' })).toBeNull()
+    expect(recordModeTag({ mode: 'training' })).toBe('特訓')
+    expect(recordModeTag({ mode: 'story' })).toBe('故事')
+    expect(recordModeTag({ mode: 'daily' })).toBe('每日')
+  })
+})
+

@@ -73,7 +73,10 @@ export function createSupabaseAuth(client: SupabaseClient): AuthService {
       return () => data.subscription.unsubscribe()
     },
     async signIn(provider, redirectTo) {
-      const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo } })
+      // GitHub 預設會直接沿用瀏覽器裡登入中的帳號；prompt=select_account 讓它每次都跳出選帳號的畫面。
+      // GitHub 的 authorize 文件有這個參數，Supabase 會原樣轉給 GitHub（12-12 用 /auth/v1/authorize 的 302 確認過）
+      const queryParams = provider === 'github' ? { prompt: 'select_account' } : undefined
+      const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo, queryParams } })
       if (error) throw error
     },
     async signOut() {

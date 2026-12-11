@@ -28,6 +28,8 @@ export function AccountBar({ user, onSignIn, onSignOut, sync, onRetrySync }: Acc
             <Icon name="key" /> 登入
           </Button>
         )}
+        {/* GitHub 會沿用瀏覽器裡登入中的帳號（test-plan 問題 #3） */}
+        {onSignIn && <span className={styles.switchHint}>要切換帳號，請先到 github.com 登出</span>}
       </div>
     )
   }

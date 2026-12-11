@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { HERO_EXPRESSIONS, HERO_ORDER, INK } from '../game/index.ts'
-import { Button, Card, HeroAvatar, MessageDialog, ProgressBar, StickerIcon, Tag } from './index.ts'
+import { AccountBar, Button, Card, HeroAvatar, MessageDialog, ProgressBar, StickerIcon, Tag } from './index.ts'
 
 describe('Button', () => {
   it('預設是 type="button"，點擊會呼叫 onClick', () => {
@@ -179,3 +179,26 @@ describe('HeroAvatar', () => {
     expect(svg).toHaveAttribute('data-testid', 'av')
   })
 })
+
+describe('AccountBar', () => {
+  it('訪客可以登入時，提示切換帳號要先到 GitHub 登出（test-plan 問題 #3）', () => {
+    render(<AccountBar user={null} onSignIn={() => {}} />)
+    expect(screen.getByText('要切換帳號，請先到 github.com 登出')).toBeInTheDocument()
+  })
+
+  it('沒有登入功能、或已經登入時不顯示', () => {
+    const { unmount } = render(<AccountBar user={null} />)
+    expect(screen.queryByText(/要切換帳號/)).toBeNull()
+    unmount()
+    render(<AccountBar user={{ name: 'octocat', avatarUrl: null }} onSignOut={() => {}} />)
+    expect(screen.queryByText(/要切換帳號/)).toBeNull()
+  })
+})
+
+describe('Tag 的模式標籤（test-plan 問題 #2）', () => {
+  it('戰績表的「特訓」標籤', () => {
+    render(<Tag tone="mode">特訓</Tag>)
+    expect(screen.getByText('特訓')).toBeInTheDocument()
+  })
+})
+

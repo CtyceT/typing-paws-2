@@ -25,6 +25,7 @@ import {
   MODE_ORDER,
   MODES,
   recentHistory,
+  recordModeTag,
   recordOutcome,
   wpmTrend,
   type BestRecord,
@@ -182,6 +183,7 @@ export function MenuScreen({ hero, records, signedIn = false, accountBar, onSele
                     <td>{formatPlayedAt(r.playedAt)}</td>
                     <td>
                       <Tag tone={r.difficulty}>{DIFFICULTIES[r.difficulty].label}</Tag>
+                      {recordModeTag(r) && <Tag tone="mode">{recordModeTag(r)}</Tag>}
                     </td>
                     <td className={styles.outcome}>
                       <Icon name={recordOutcome(r).icon} tone={r.win ? 'yellow' : 'pink'} /> {recordOutcome(r).text}

@@ -188,6 +188,23 @@ export function formatPlayedAt(playedAt: number): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/**
+ * 戰績表難度旁的模式小標籤（test-plan 問題 #2）：經典闖關不標，其他模式標出來。
+ * 特訓的場次不算最佳紀錄（D70），不標的話「困難通關」和難度卡片的「尚未通關」看起來會矛盾。
+ */
+export function recordModeTag(record: Pick<GameRecord, 'mode'>): string | null {
+  switch (record.mode) {
+    case 'classic':
+      return null
+    case 'training':
+      return '特訓'
+    case 'story':
+      return '故事'
+    case 'daily':
+      return '每日'
+  }
+}
+
 /** 戰績表的結果欄（D87）：圖示加文字 */
 export function recordOutcome(record: Pick<GameRecord, 'win' | 'stage'>): IconText {
   return record.win ? { icon: 'trophy', text: '通關' } : { icon: 'heartBreak', text: `第 ${record.stage} 關倒下` }

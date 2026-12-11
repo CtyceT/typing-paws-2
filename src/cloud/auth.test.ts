@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { authErrorFromUrl, authRedirectUrl, toAuthUser } from './auth.ts'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { describe, expect, it, vi } from 'vitest'
+import { authErrorFromUrl, authRedirectUrl, createSupabaseAuth, toAuthUser } from './auth.ts'
 
 describe('登入者資料', () => {
   it('GitHub：用帳號名稱和大頭貼', () => {
@@ -61,3 +62,16 @@ describe('導回時的錯誤', () => {
     expect(msg.length).toBeLessThan(140)
   })
 })
+
+describe('signIn（test-plan 問題 #3）', () => {
+  it('GitHub 登入帶 prompt=select_account，每次都能選帳號', async () => {
+    const signInWithOAuth = vi.fn().mockResolvedValue({ error: null })
+    const auth = createSupabaseAuth({ auth: { signInWithOAuth } } as unknown as SupabaseClient)
+    await auth.signIn('github', 'https://ctycet.github.io/typing-paws-2/')
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'github',
+      options: { redirectTo: 'https://ctycet.github.io/typing-paws-2/', queryParams: { prompt: 'select_account' } },
+    })
+  })
+})
+
