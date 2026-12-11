@@ -112,7 +112,7 @@ AI 故事模式（階段 7）、AI 每週建議（階段 5）在 12-11 移到「
 
 > 程式與自動測試都完成了；需要真的 Supabase 專案與 GitHub 帳號的部分（推 migration、實際登入、兩個帳號互查、線上版）
 > 實機驗證的步驟與結果在 `docs/DEVLOG.md` 的「階段 3」：登入、上傳、RLS policies 已確認；
-> 手機登入同一帳號、訪客併入、第二個帳號互查還沒有回報結果。
+> 手機登入同一帳號、訪客併入、第二個帳號互查在 12-12 的完整測試中確認通過（`docs/test-plan.md`）。
 
 - [x] 3.1 建立 Supabase 專案與本機環境設定
   完成條件：`.env.local` 放 URL 與 publishable key（新版的 anon key，`sb_publishable_` 開頭；不進版控），有 `.env.example`，前端可成功連線。
