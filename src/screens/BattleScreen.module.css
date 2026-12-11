@@ -1,9 +1,16 @@
-/* 看不見但可以取得焦點的輸入框，用來叫出手機鍵盤 */
+/* 看不見但可以取得焦點的輸入框，用來叫出手機鍵盤。
+   放在題目面板的正中間（題目面板是 position: relative）：瀏覽器每次輸入都會把輸入框捲進畫面，
+   原本放在整頁最上面，手機上一打字畫面就彈回頂端（test-plan 問題 #1）。
+   字級 16px：iOS 遇到小於 16px 的輸入框，取得焦點時會自動放大畫面。 */
 .hiddenInput {
   position: absolute;
   opacity: 0;
   width: 1px;
   height: 1px;
-  left: -100px;
-  top: 0;
+  left: 50%;
+  top: 50%;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+  pointer-events: none;
 }

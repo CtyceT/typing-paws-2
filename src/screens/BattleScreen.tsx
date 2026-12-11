@@ -6,6 +6,7 @@ import styles from './BattleScreen.module.css'
 import { BattleView } from './BattleView.tsx'
 import { useBattleEffects } from './useBattleEffects.ts'
 import { useBattleSession } from './useBattleSession.ts'
+import { useKeyboardOpen } from './useKeyboardOpen.ts'
 
 export interface BattleScreenProps {
   hero: HeroId
@@ -28,6 +29,7 @@ function flowDialog({ art, title, text }: FlowMessage) {
 /** 戰鬥畫面：BattleView 負責畫面，useBattleSession 負責流程，這裡把訊息視窗接上去 */
 export function BattleScreen({ hero, difficulty, words, monsters, onExit, onFinish }: BattleScreenProps) {
   const session = useBattleSession(difficulty, words, monsters)
+  const keyboardOpen = useKeyboardOpen()
   const { battle } = session
   const effects = useBattleEffects(session.eventLog, battle.stage)
   const heroName = HEROES[hero].name
@@ -98,7 +100,7 @@ export function BattleScreen({ hero, difficulty, words, monsters, onExit, onFini
 
   return (
     <main>
-      <BattleView state={battle} hero={hero} effects={effects} onPause={session.togglePause} warning={warning} focusLost={session.focusLost} onRequestFocus={session.focusInput}>
+      <BattleView state={battle} hero={hero} effects={effects} onPause={session.togglePause} warning={warning} focusLost={session.focusLost} onRequestFocus={session.focusInput} compact={keyboardOpen}>
         {/* type=password：瀏覽器在密碼欄位會關閉中文輸入法，避免注音／拼音吃掉按鍵 */}
         <input
           {...session.inputProps}

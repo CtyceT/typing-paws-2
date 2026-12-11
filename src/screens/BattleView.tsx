@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Button, Card, FighterInfo, HeroAvatar, Icon, MonsterSprite, ParticleShape, StatChip, WordDisplay } from '../components/index.ts'
 import {
   battleHud,
@@ -48,10 +48,19 @@ export interface BattleViewProps {
   warning?: ReactNode
   /** 放在題目面板裡的隱藏輸入框 */
   children?: ReactNode
+  /** 手機鍵盤打開時的精簡排版：縮小競技場、拿掉頂部數據和說明文字，讓題目在鍵盤上方看得到 */
+  compact?: boolean
 }
 
 /** 戰鬥畫面的版面。只負責把 BattleState 畫出來，計時與輸入都在外面處理 */
-export function BattleView({ state, hero, effects, onPause, onRequestFocus, focusLost = false, warning, children }: BattleViewProps) {
+export function BattleView({ state, hero, effects, onPause, onRequestFocus, focusLost = false, warning, children, compact = false }: BattleViewProps) {
+  const sectionRef = useRef<HTMLElement>(null)
+  // 切成精簡排版後，把題目面板捲進畫面（鍵盤上方）
+  useEffect(() => {
+    if (!compact) return
+    const panel = sectionRef.current?.querySelector('[data-battle="word-panel"]')
+    panel?.scrollIntoView?.({ block: 'nearest' })
+  }, [compact])
   const hud = battleHud(state)
   const monster = currentMonster(state)
   // 沒有特效資料時，倒地狀態直接看戰況
@@ -81,7 +90,7 @@ export function BattleView({ state, hero, effects, onPause, onRequestFocus, focu
   )
 
   return (
-    <section>
+    <section ref={sectionRef} className={compact ? styles.compact : undefined} data-compact={compact || undefined}>
       <div className={styles.topbar} data-battle="topbar">
         <div className={styles.stagePill}>{hud.stageLabel}</div>
         <div className={styles.topStats}>

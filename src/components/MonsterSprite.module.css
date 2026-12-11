@@ -1,6 +1,6 @@
 .sprite {
   /* 小怪的大小；圖是 512×512，怪物本身大約佔中間的八成 */
-  --size: clamp(96px, 17vw, 140px);
+  --size: var(--monster-size, clamp(96px, 17vw, 140px));
   width: var(--size);
   height: var(--size);
   font-size: calc(var(--size) * 0.75);
@@ -12,7 +12,7 @@
 }
 
 .boss {
-  --size: clamp(124px, 22vw, 180px);
+  --size: var(--boss-size, clamp(124px, 22vw, 180px));
 }
 
 .image {

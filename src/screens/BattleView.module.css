@@ -206,6 +206,8 @@
 
 /* 寫兩次 class 是為了蓋過 Card 本身的 padding（CSS Modules 不保證載入順序） */
 .wordPanel.wordPanel {
+  /* 隱藏輸入框以這裡為準放在面板正中間（BattleScreen.module.css 的 .hiddenInput） */
+  position: relative;
   margin-top: 16px;
   text-align: center;
   padding: 18px 16px 16px;
@@ -499,4 +501,50 @@
   .wordHint {
     font-size: 0.78rem;
   }
+}
+
+/* 手機鍵盤打開時的精簡排版（test-plan 問題 #1）：
+   拿掉頂部數據、雲和說明文字，縮小競技場與角色，讓題目面板在鍵盤上方看得到。 */
+.compact .topbar {
+  margin-bottom: 6px;
+}
+
+.compact .topStats,
+.compact .cloud,
+.compact .wordHint {
+  display: none;
+}
+
+.compact .arena {
+  min-height: 0;
+  padding: 6px 10px 6px;
+  gap: 4px;
+  --monster-size: 64px;
+  --boss-size: 80px;
+}
+
+.compact .heroSprite {
+  font-size: 48px;
+}
+
+.compact .heroSvg {
+  width: 64px;
+}
+
+.compact .comboNum {
+  font-size: 1.3rem;
+}
+
+.compact .wordPanel.wordPanel {
+  margin-top: 8px;
+  padding: 8px 10px 8px;
+}
+
+.compact .weakHint {
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+}
+
+.compact .nextWords {
+  margin-top: 4px;
 }
