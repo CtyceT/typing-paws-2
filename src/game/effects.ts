@@ -6,8 +6,8 @@ export type EffectTarget = 'hero' | 'monster' | 'combo'
 /** 角色動畫：attack 往前衝、hit 被打到、ko 倒地（倒地後不會自己恢復） */
 export type SpriteAnim = 'attack' | 'hit' | 'ko'
 
-/** 跳出來的文字顏色：normal 白色、crit 黃色放大、ouch 紅色 */
-export type FloatTone = 'normal' | 'crit' | 'ouch'
+/** 跳出來的文字顏色：normal 白色、crit 黃色放大、ouch 紅色、weak 薄荷綠（打中弱點，D92） */
+export type FloatTone = 'normal' | 'crit' | 'ouch' | 'weak'
 
 /** 會晃動或彈一下的畫面區塊：arena 整個競技場震動、word 題目左右晃、combo 數字彈一下 */
 export type ShakeTarget = 'arena' | 'word' | 'combo'
@@ -42,6 +42,12 @@ const MONSTER_IMPACT_MS = 150
 /** 勇者被打倒後多久才倒地（先播完被打到的動畫） */
 const HERO_KO_MS = 450
 
+/** 傷害數字的文字：爆擊「CRIT! 27」、打中弱點「弱點！-18」、兩者都有「弱點 CRIT! 41」 */
+export function damageText(e: { damage: number; crit: boolean; weak: boolean }): string {
+  if (e.crit) return `${e.weak ? '弱點 ' : ''}CRIT! ${e.damage}`
+  return e.weak ? `弱點！-${e.damage}` : `-${e.damage}`
+}
+
 /** 把 reducer 產生的事件換成要播的特效（時間與內容照 1.0 版） */
 export function effectsForEvents(events: readonly BattleEvent[]): EffectCommand[] {
   const out: EffectCommand[] = []
@@ -68,8 +74,8 @@ export function effectsForEvents(events: readonly BattleEvent[]): EffectCommand[
         out.push({
           type: 'float',
           target: 'monster',
-          text: e.crit ? `CRIT! ${e.damage}` : `-${e.damage}`,
-          tone: e.crit ? 'crit' : 'normal',
+          text: damageText(e),
+          tone: e.crit ? 'crit' : e.weak ? 'weak' : 'normal',
           delayMs: HERO_IMPACT_MS,
         })
         out.push({

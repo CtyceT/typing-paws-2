@@ -11,14 +11,16 @@ import {
   type BattleEvent,
   type BattleState,
 } from './battle.ts'
-import { comboMultiplier } from './combo.ts'
+import { comboMultiplier, hitsWeakness, WEAK_BONUS } from './combo.ts'
 import type { Difficulty } from './difficulty.ts'
 import { createSeededRng } from './rng.ts'
-import { themeLineup } from './monsters.ts'
+import { themeLineup, type Monster } from './monsters.ts'
 import { calcAccuracy, calcStars } from './stats.ts'
 import { WORDS } from './words.ts'
 
 const DAILY = themeLineup('daily')
+/** 沒有弱點的怪物：測一般傷害公式時用，不受弱點加成影響 */
+const NO_WEAK: readonly Monster[] = DAILY.map((m) => ({ ...m, weakKeys: [] }))
 
 const run = (state: BattleState, ...actions: BattleAction[]) => actions.reduce(battleReducer, state)
 const char = (c: string, roll = 0.5): BattleAction => ({ type: 'char', char: c, roll })
@@ -33,8 +35,8 @@ function typeWord(state: BattleState, roll = 0.5): BattleState {
 }
 
 /** 建立一場已經開始的戰鬥 */
-function started(difficulty: Difficulty = 'easy', words?: readonly string[]): BattleState {
-  return run(createBattle(difficulty, { words, rng: createSeededRng(1) }), { type: 'start' })
+function started(difficulty: Difficulty = 'easy', words?: readonly string[], monsters: readonly Monster[] = NO_WEAK): BattleState {
+  return run(createBattle(difficulty, { words, monsters, rng: createSeededRng(1) }), { type: 'start' })
 }
 
 /** 連續 tick 直到怪物攻擊一次 */
@@ -153,7 +155,7 @@ describe('完成單字', () => {
     expect(s1).toMatchObject({ damage: 12, score: 120, wordsCompleted: 1, index: 0, combo: 4, phase: 'running' })
     expect(s1.queue.current).toBe(s0.queue.upcoming[0])
     expect(s1.queue.current).not.toBe(first)
-    expect(s1.events).toEqual([{ type: 'wordComplete', word: first, damage: 12, crit: false }])
+    expect(s1.events).toEqual([{ type: 'wordComplete', word: first, damage: 12, crit: false, weak: false }])
   })
 
   it('打完一個字讓怪物蓄力倒退 15%，最低到 0', () => {
@@ -169,10 +171,47 @@ describe('完成單字', () => {
     expect(s1.combo).toBe(10)
     expect(s1.events).toEqual([
       { type: 'comboMilestone', combo: 10 },
-      { type: 'wordComplete', word: s0.queue.current, damage: 45, crit: false }, // 10 × 3 × 1.5
+      { type: 'wordComplete', word: s0.queue.current, damage: 45, crit: false, weak: false }, // 10 × 3 × 1.5
     ])
     const s2 = typeWord(s1)
     expect(s2.events.at(-1)).toMatchObject({ damage: 60, crit: true }) // 10 × 3 × 2
+  })
+})
+
+describe('怪物弱點（ROADMAP 6.6）', () => {
+  const weakK: readonly Monster[] = DAILY.map((m) => ({ ...m, weakKeys: ['k'] }))
+
+  it('題目含弱點字母時傷害 × 1.5，事件標記 weak', () => {
+    const s0 = started('easy', ['kite'], weakK)
+    const s1 = typeWord(s0)
+    expect(s1.events).toEqual([{ type: 'wordComplete', word: 'kite', damage: 18, crit: false, weak: true }]) // 4 × 3 × 1.5
+    expect(s1).toMatchObject({ monsterHp: 60 - 18, damage: 18, score: 180 })
+  })
+
+  it('不含弱點字母時傷害不變', () => {
+    const s1 = typeWord(started('easy', ['cats'], weakK))
+    expect(s1.events).toEqual([{ type: 'wordComplete', word: 'cats', damage: 12, crit: false, weak: false }])
+  })
+
+  it('大寫的弱點字母也算，出現多次只加成一次', () => {
+    expect(typeWord(started('hard', ['Kick back'], weakK)).events.at(-1)).toMatchObject({ damage: 41, weak: true }) // 9 × 3 × 1.5 = 40.5
+  })
+
+  it('弱點加成和 Combo 倍率相乘', () => {
+    const s0 = { ...started('hard', ['abcdefghik'], weakK), monsterHp: 999 }
+    expect(typeWord(s0).events.at(-1)).toMatchObject({ damage: 68, crit: false, weak: true }) // 10 × 3 × 1.5 × 1.5 = 67.5
+  })
+
+  it('用的是目前這一關怪物的弱點', () => {
+    const lineup: readonly Monster[] = [
+      { ...DAILY[0], weakKeys: ['z'] },
+      { ...DAILY[1], weakKeys: ['k'] },
+      DAILY[2],
+    ]
+    const s0 = started('easy', ['kite'], lineup)
+    expect(typeWord(s0).events.at(-1)).toMatchObject({ weak: false })
+    const stage2 = run({ ...s0, phase: 'stageClear' }, { type: 'nextStage', roll: 0.5 }, { type: 'start' })
+    expect(typeWord(stage2).events.at(-1)).toMatchObject({ weak: true })
   })
 })
 
@@ -282,7 +321,7 @@ describe('過關', () => {
 
 describe('完整三關', () => {
   /**
-   * 照規則另外算一次分數來對照：每個字 = round(字長 × 3 × 倍率)，
+   * 照規則另外算一次分數來對照：每個字 = round(字長 × 3 × 倍率 × 弱點加成)，
    * 每關獎勵 = 300 × 關卡 + 血量 × 5。missEvery > 0 時每隔幾個字故意打錯一次。
    */
   function playThrough(difficulty: Difficulty, seed: number, missEvery = 0) {
@@ -307,6 +346,7 @@ describe('完整三關', () => {
       }
       const word = s.queue.current
       const stage = s.stage
+      const weak = hitsWeakness(word, s.monsters[stage].weakKeys)
       if (missEvery > 0 && wordCount % missEvery === 0) {
         dispatch(char('\x7F', rng())) // 一定不在字庫裡的字元
         combo = 0
@@ -314,7 +354,7 @@ describe('完整三關', () => {
       for (const c of word) dispatch(char(c, rng()))
       combo += word.length
       wordCount++
-      const dmg = Math.round(word.length * 3 * comboMultiplier(combo))
+      const dmg = Math.round(word.length * 3 * comboMultiplier(combo) * (weak ? WEAK_BONUS : 1))
       expectedDamage += dmg
       expectedScore += dmg * 10
       if (s.stage !== stage || s.phase !== 'running') expectedScore += 300 * (stage + 1) + s.playerHp * 5

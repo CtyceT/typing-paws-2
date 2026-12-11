@@ -1,9 +1,9 @@
 import { calcAccuracy, calcWpm } from './stats.ts'
-import { comboMultiplier, CRIT_MULTIPLIER } from './combo.ts'
+import { comboMultiplier, CRIT_MULTIPLIER, WEAK_BONUS, weakCharMask } from './combo.ts'
 import { PLAYER_MAX_HP } from './constants.ts'
 import { DIFFICULTIES } from './difficulty.ts'
 import { previewWords } from './queue.ts'
-import type { BattleState } from './battle.ts'
+import { currentMonster, type BattleState } from './battle.ts'
 
 /** 蓄力超過這個百分比，蓄力條變紅 */
 export const CHARGE_DANGER_PCT = 75
@@ -18,6 +18,8 @@ export interface CharView {
   error: boolean
   /** 是空白字元（畫面上用「·」提示） */
   space: boolean
+  /** 是這隻怪物的弱點字母（畫面上標示，D92） */
+  weak: boolean
 }
 
 /** 倍率標籤的顏色：normal ×1.0；hot 大於 ×1.0；fire 達到爆擊倍率 */
@@ -44,15 +46,27 @@ export interface BattleHud {
   chars: readonly CharView[]
   /** 預覽的後兩個字 */
   preview: readonly string[]
+  /** 題目面板上的弱點提示，例如「弱點 K：含有這個字母的字傷害 ×1.5」；怪物沒有弱點時是 null */
+  weakHint: string | null
+}
+
+/** 弱點提示文字（D92） */
+export function weakHintText(weakKeys: readonly string[]): string | null {
+  if (weakKeys.length === 0) return null
+  const keys = weakKeys.map((k) => k.toUpperCase()).join('、')
+  const which = weakKeys.length > 1 ? '任一個字母' : '這個字母'
+  return `弱點 ${keys}：含有${which}的字傷害 ×${WEAK_BONUS}`
 }
 
 /** 目前這個字每個字元的狀態 */
-export function wordChars(word: string, index: number, errorFlash: boolean): CharView[] {
+export function wordChars(word: string, index: number, errorFlash: boolean, weakKeys: readonly string[] = []): CharView[] {
+  const weak = weakCharMask(word, weakKeys)
   return [...word].map((char, i) => ({
     char,
     status: i < index ? 'done' : i === index ? 'cur' : 'todo',
     error: i === index && errorFlash,
     space: char === ' ',
+    weak: weak[i],
   }))
 }
 
@@ -76,7 +90,8 @@ export function battleHud(state: BattleState): BattleHud {
     combo: state.combo,
     multiplierText: `×${multiplier.toFixed(1)}`,
     multiplierTone: multiplier >= CRIT_MULTIPLIER ? 'fire' : multiplier > 1 ? 'hot' : 'normal',
-    chars: wordChars(state.queue.current, state.index, state.errorFlash),
+    chars: wordChars(state.queue.current, state.index, state.errorFlash, currentMonster(state).weakKeys),
     preview: previewWords(state.queue),
+    weakHint: weakHintText(currentMonster(state).weakKeys),
   }
 }

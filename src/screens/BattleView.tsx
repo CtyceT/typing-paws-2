@@ -137,6 +137,11 @@ export function BattleView({ state, hero, effects, onPause, onRequestFocus, focu
 
       <Card className={styles.wordPanel} data-battle="word-panel" onClick={onRequestFocus}>
         <div className={styles.wordHint}>輸入下面的字來攻擊！（大小寫、空白與標點都要正確）</div>
+        {hud.weakHint && (
+          <div className={styles.weakHint} data-battle="weak-hint">
+            <Icon name="target" tone="mint" /> {hud.weakHint}
+          </div>
+        )}
         <div className={replay(shakes?.word, styles.wordShakeA, styles.wordShakeB)}>
           <WordDisplay chars={hud.chars} />
         </div>

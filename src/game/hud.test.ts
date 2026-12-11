@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createBattle, type BattleState } from './battle.ts'
-import { battleHud, wordChars } from './hud.ts'
+import { battleHud, weakHintText, wordChars } from './hud.ts'
 import { createSeededRng } from './rng.ts'
 
 const base = (over: Partial<BattleState> = {}): BattleState => ({
@@ -73,5 +73,18 @@ describe('battleHud', () => {
 
   it('關卡標籤包含關數與難度', () => {
     expect(battleHud({ ...createBattle('hard'), stage: 2 }).stageLabel).toBe('第 3 / 3 關 ・ 困難')
+  })
+})
+
+describe('怪物弱點提示（D92）', () => {
+  it('wordChars 標出弱點字母，沒給弱點時全部是 false', () => {
+    expect(wordChars('kick', 0, false, ['k']).map((c) => c.weak)).toEqual([true, false, false, true])
+    expect(wordChars('kick', 0, false).map((c) => c.weak)).toEqual([false, false, false, false])
+  })
+
+  it('weakHintText', () => {
+    expect(weakHintText(['k'])).toBe('弱點 K：含有這個字母的字傷害 ×1.5')
+    expect(weakHintText(['d', 'n'])).toBe('弱點 D、N：含有任一個字母的字傷害 ×1.5')
+    expect(weakHintText([])).toBeNull()
   })
 })

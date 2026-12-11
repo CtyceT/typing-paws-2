@@ -33,6 +33,16 @@
   border-bottom-color: var(--red);
 }
 
+/* 怪物的弱點字母（D92）：黃色底，打完後淡掉 */
+.weak {
+  background: var(--yellow);
+  border-radius: 6px;
+}
+
+.weak.done {
+  background: rgba(255, 209, 102, 0.35);
+}
+
 .space {
   min-width: 0.6em;
 }

@@ -107,6 +107,12 @@
   color: var(--red);
 }
 
+/* 打中怪物弱點（D92） */
+.float.weak {
+  color: var(--mint);
+  font-size: 2rem;
+}
+
 .particle {
   position: absolute;
   left: 50%;
@@ -209,6 +215,20 @@
 .wordHint {
   font-size: 0.85rem;
   color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+/* 怪物弱點提示（D92）：黃色小膠囊 */
+.weakHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 10px;
   margin-bottom: 8px;
 }
 

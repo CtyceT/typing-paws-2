@@ -14,9 +14,24 @@ export function comboMultiplier(combo: number): number {
   return Math.min(MAX_MULTIPLIER, 1 + Math.floor(Math.max(0, combo) / COMBO_STEP) * COMBO_BONUS)
 }
 
-/** 打完一個字造成的傷害：字長 × 3 × 倍率，四捨五入 */
-export function wordDamage(wordLength: number, combo: number): number {
-  return Math.round(wordLength * DAMAGE_PER_CHAR * comboMultiplier(combo))
+/** 題目含怪物弱點字母時的傷害加成（ROADMAP 6.6，D92） */
+export const WEAK_BONUS = 1.5
+
+/** 這個字有沒有打中怪物的弱點：含任何一個弱點字母（不分大小寫）就算，出現幾次都只加成一次 */
+export function hitsWeakness(word: string, weakKeys: readonly string[]): boolean {
+  const lower = word.toLowerCase()
+  return weakKeys.some((k) => k.length > 0 && lower.includes(k.toLowerCase()))
+}
+
+/** 打完一個字造成的傷害：字長 × 3 × Combo 倍率（打中弱點再 × 1.5），四捨五入 */
+export function wordDamage(wordLength: number, combo: number, weak = false): number {
+  return Math.round(wordLength * DAMAGE_PER_CHAR * comboMultiplier(combo) * (weak ? WEAK_BONUS : 1))
+}
+
+/** 字串裡每個字元是不是弱點字母（給題目面板標示用） */
+export function weakCharMask(word: string, weakKeys: readonly string[]): boolean[] {
+  const keys = new Set(weakKeys.map((k) => k.toLowerCase()))
+  return [...word].map((c) => keys.has(c.toLowerCase()))
 }
 
 export function isCrit(combo: number): boolean {

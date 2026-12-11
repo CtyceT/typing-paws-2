@@ -1,4 +1,4 @@
-import { comboMultiplier, COMBO_STEP, isCrit, wordDamage } from './combo.ts'
+import { comboMultiplier, COMBO_STEP, hitsWeakness, isCrit, wordDamage } from './combo.ts'
 import { CHARGE_PUSHBACK, MISS_PENALTY, PLAYER_MAX_HP, STAGE_HEAL } from './constants.ts'
 import { DIFFICULTIES, type Difficulty } from './difficulty.ts'
 import type { KeyEvent } from './keystats.ts'
@@ -20,7 +20,7 @@ export type BattlePhase = 'ready' | 'running' | 'stageClear' | 'won' | 'lost'
 export type BattleEvent =
   | { type: 'miss'; comboLost: number }
   | { type: 'comboMilestone'; combo: number }
-  | { type: 'wordComplete'; word: string; damage: number; crit: boolean }
+  | { type: 'wordComplete'; word: string; damage: number; crit: boolean; /** 打中怪物弱點（D92） */ weak: boolean }
   | { type: 'monsterDefeated'; stage: number; bonus: number }
   | { type: 'monsterAttack'; damage: number; comboLost: number }
   | { type: 'victory' }
@@ -197,8 +197,9 @@ function onChar(s: BattleState, char: string, roll: number): BattleState {
   if (typedOk.index < word.length) return typedOk
 
   // 打完一個字：攻擊怪物
-  const damage = wordDamage(word.length, combo)
-  events.push({ type: 'wordComplete', word, damage, crit: isCrit(combo) })
+  const weak = hitsWeakness(word, currentMonster(s).weakKeys)
+  const damage = wordDamage(word.length, combo, weak)
+  events.push({ type: 'wordComplete', word, damage, crit: isCrit(combo), weak })
   const hit: BattleState = {
     ...typedOk,
     monsterHp: Math.max(0, s.monsterHp - damage),
