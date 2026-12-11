@@ -1,9 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { themeLineup } from '../game/index.ts'
+import { damageText, hitsWeakness, themeLineup, wordDamage } from '../game/index.ts'
 import { BattleScreen } from './BattleScreen.tsx'
 
 const DAILY = themeLineup('daily')
+
+/** 第 1 關打完第一個字的傷害（題目是隨機的，含怪物弱點字母時 ×1.5，D92） */
+const firstHit = (word: string) => wordDamage(word.length, word.length, hitsWeakness(word, DAILY[0].weakKeys))
 
 beforeEach(() => {
   vi.useFakeTimers({
@@ -70,7 +73,7 @@ describe('鍵盤輸入', () => {
     const word = currentWord()
     const next = screen.getByText('下一個 →').nextElementSibling!.textContent
     typeWord(word)
-    expect(screen.getByText(`${60 - word.length * 3}/60`)).toBeInTheDocument()
+    expect(screen.getByText(`${60 - firstHit(word)}/60`)).toBeInTheDocument()
     expect(currentWord()).toBe(next)
     expect(screen.getByText('COMBO').previousElementSibling).toHaveTextContent(String(word.length))
   })
@@ -103,7 +106,7 @@ describe('鍵盤輸入', () => {
     const fullWidth = String.fromCharCode(word.charCodeAt(0) + 0xfee0)
     fireEvent.input(input, { target: { value: fullWidth + word.slice(1) } })
     expect(input.value).toBe('')
-    expect(screen.getByText(`${60 - word.length * 3}/60`)).toBeInTheDocument()
+    expect(screen.getByText(`${60 - firstHit(word)}/60`)).toBeInTheDocument()
   })
 
   it('輸入框失去焦點時提示點一下，取回焦點後消失', () => {
@@ -378,18 +381,21 @@ describe('動畫與特效', () => {
     setup()
     startBattle()
     const word = currentWord()
+    // 題目是隨機的；含第 1 關怪物的弱點字母時傷害 ×1.5、文字是「弱點！-N」（D92）
+    const weak = hitsWeakness(word, DAILY[0].weakKeys)
+    const text = damageText({ damage: wordDamage(word.length, word.length, weak), crit: false, weak })
     typeWord(word)
     advance(20)
     expect(anims()).toEqual(['attack', 'idle'])
     expect(arena().querySelector('svg[data-expression]')).toHaveAttribute('data-expression', 'happy')
     advance(120)
     expect(anims()).toEqual(['attack', 'hit'])
-    expect(screen.getByText(`-${word.length * 3}`)).toBeInTheDocument()
+    expect(screen.getByText(text)).toBeInTheDocument()
     advance(600)
     expect(anims()).toEqual(['idle', 'idle'])
     expect(arena().querySelector('svg[data-expression]')).toHaveAttribute('data-expression', 'normal')
     advance(600)
-    expect(screen.queryByText(`-${word.length * 3}`)).not.toBeInTheDocument()
+    expect(screen.queryByText(text)).not.toBeInTheDocument()
   })
 
   it('怪物攻擊：怪物衝過來，勇者被打到變受傷表情並跳出紅色數字', () => {
